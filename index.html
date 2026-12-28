@@ -144,6 +144,23 @@ body:after{
  .view.active{animation-duration:.2s!important}
 }
 
+
+/* FINAL NAV FIX: override every legacy floating-nav declaration */
+body nav.nav{
+ position:relative!important;
+ inset:auto!important;
+ top:auto!important;
+ right:auto!important;
+ bottom:auto!important;
+ left:auto!important;
+ transform:none!important;
+ width:calc(100% - 24px)!important;
+ max-width:750px!important;
+ margin:28px auto calc(22px + env(safe-area-inset-bottom))!important;
+ z-index:2!important;
+}
+body nav.nav .navin{position:relative!important}
+.app{padding-bottom:18px!important}
 </style></head>
 <body><div class="app">
 <header><div class="brand"><img class="logo" src="icon-180.jpg?v=5" alt="KAIRO"><div><h1>KAIRO</h1><small>YOUR PERSONAL SPACE</small></div></div><button class="iconbtn" onclick="go('settings')" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM19 13.5l2 1.2-2 3.5-2.2-1a8 8 0 0 1-2 .9L14.5 21h-5l-.3-2.9a8 8 0 0 1-2-.9l-2.2 1-2-3.5 2-1.2a8 8 0 0 1 0-2.3l-2-1.2 2-3.5 2.2 1a8 8 0 0 1 2-.9L9.5 4h5l.3 2.9a8 8 0 0 1 2 .9l2.2-1 2 3.5-2 1.2a8 8 0 0 1 0 2Z"/></svg></button></header>
