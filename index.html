@@ -164,18 +164,24 @@ html body nav.nav{
 html body nav.nav .navin{position:relative!important}
 html body .app{padding-bottom:180px!important}
 
-/* Final iPhone Safari navigation placement */
-@media(max-width:600px){
- html body nav.nav{
-  position:fixed!important;
-  top:auto!important;
-  bottom:calc(390px + env(safe-area-inset-bottom))!important;
-  left:12px!important;
-  right:12px!important;
-  z-index:99999!important;
-  transform:none!important;
- }
+/* KAIRO navigation: fixed above the Safari bottom toolbar */
+html body nav.nav{
+ position:fixed!important;
+ display:block!important;
+ top:auto!important;
+ bottom:calc(104px + env(safe-area-inset-bottom))!important;
+ left:12px!important;
+ right:12px!important;
+ width:auto!important;
+ max-width:750px!important;
+ margin:0 auto!important;
+ z-index:99999!important;
+ transform:none!important;
+ visibility:visible!important;
+ opacity:1!important;
 }
+html body nav.nav .navin{position:relative!important;display:flex!important}
+html body .app{padding-bottom:180px!important}
 </style></head>
 <body><div class="app">
 <header><div class="brand"><img class="logo" src="apple-touch-icon.webp?v=6" alt="KAIRO"><div><h1>KAIRO</h1><small>YOUR PERSONAL SPACE</small></div></div><button class="iconbtn" onclick="go('settings')" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM19 13.5l2 1.2-2 3.5-2.2-1a8 8 0 0 1-2 .9L14.5 21h-5l-.3-2.9a8 8 0 0 1-2-.9l-2.2 1-2-3.5 2-1.2a8 8 0 0 1 0-2.3l-2-1.2 2-3.5 2.2 1a8 8 0 0 1 2-.9L9.5 4h5l.3 2.9a8 8 0 0 1 2 .9l2.2-1 2 3.5-2 1.2a8 8 0 0 1 0 2Z"/></svg></button></header>
