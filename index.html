@@ -145,12 +145,13 @@ body:after{
 }
 
 
-/* Floating navigation — restored safely */
+/* Floating navigation: stay visible above Safari's bottom controls */
 html body nav.nav{
  position:fixed!important;
+ display:block!important;
  z-index:9999!important;
  top:auto!important;
- bottom:calc(11px + env(safe-area-inset-bottom))!important;
+ bottom:calc(104px + env(safe-area-inset-bottom))!important;
  left:12px!important;
  right:12px!important;
  width:auto!important;
@@ -160,7 +161,7 @@ html body nav.nav{
  visibility:visible!important;
  opacity:1!important;
 }
-html body nav.nav .navin{position:relative!important;display:flex!important}
+html body nav.nav .navin{position:relative!important}
 html body .app{padding-bottom:180px!important}
 </style></head>
 <body><div class="app">
