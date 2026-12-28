@@ -261,13 +261,19 @@ setTheme(theme);applyLang();renderCalendar();renderNotes();
  },{passive:true});
 })();
 
-/* KAIRO 2.2 — minimal clean melody, no bass or effects */
-let kairoAudio=null,kairoMaster=null,kairoMusicOn=false,kairoVolume=.18,kairoMusicTimer=null,kairoStep=0;
-const kairoNotes=[
- 523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,
- 523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33,
- 493.88,587.33,739.99,587.33,523.25,659.25,783.99,659.25,
+/* KAIRO 3.0 — original melancholic piano arrangement */
+let kairoAudio=null,kairoMaster=null,kairoMusicOn=false,kairoVolume=.18,kairoMusicTimer=null,kairoChordTimer=null,kairoStep=0,kairoChordStep=0;
+const kairoMelody=[
+ 659.25,587.33,523.25,587.33,659.25,783.99,659.25,587.33,
+ 523.25,493.88,523.25,587.33,659.25,587.33,523.25,493.88,
+ 587.33,523.25,493.88,440,493.88,523.25,587.33,659.25,
  587.33,523.25,493.88,440,493.88,523.25,587.33,523.25
+];
+const kairoHarmony=[
+ [392,493.88,587.33],
+ [349.23,440,523.25],
+ [329.63,392,493.88],
+ [349.23,440,587.33]
 ];
 function kairoStartAudio(){
  const AC=window.AudioContext||window.webkitAudioContext;
@@ -276,49 +282,67 @@ function kairoStartAudio(){
   kairoAudio=new AC();
   kairoMaster=kairoAudio.createGain();
   kairoMaster.gain.value=0;
-  kairoMaster.connect(kairoAudio.destination);
+  const limiter=kairoAudio.createDynamicsCompressor();
+  limiter.threshold.value=-22;limiter.knee.value=18;limiter.ratio.value=3;
+  limiter.attack.value=.008;limiter.release.value=.22;
+  kairoMaster.connect(limiter);limiter.connect(kairoAudio.destination);
  }
  return kairoAudio.resume();
 }
-function kairoPlayNote(freq){
+function kairoPianoNote(freq,velocity=.12,duration=1.65){
  if(!kairoAudio||!kairoMusicOn||!freq)return;
  const now=kairoAudio.currentTime;
- const osc=kairoAudio.createOscillator();
- const env=kairoAudio.createGain();
- osc.type='sine';
- osc.frequency.setValueAtTime(freq,now);
- env.gain.setValueAtTime(.0001,now);
- env.gain.exponentialRampToValueAtTime(.12,now+.035);
- env.gain.exponentialRampToValueAtTime(.0001,now+.52);
- osc.connect(env);
- env.connect(kairoMaster);
- osc.start(now);
- osc.stop(now+.55);
+ const voice=kairoAudio.createGain();
+ const body=kairoAudio.createBiquadFilter();
+ body.type='lowpass';body.frequency.setValueAtTime(2400,now);body.Q.value=.25;
+ voice.gain.setValueAtTime(.0001,now);
+ voice.gain.exponentialRampToValueAtTime(velocity,now+.012);
+ voice.gain.exponentialRampToValueAtTime(velocity*.24,now+.20);
+ voice.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ body.connect(voice);voice.connect(kairoMaster);
+ const fundamental=kairoAudio.createOscillator();
+ const second=kairoAudio.createOscillator();
+ const third=kairoAudio.createOscillator();
+ const g2=kairoAudio.createGain(),g3=kairoAudio.createGain();
+ fundamental.type='triangle';fundamental.frequency.setValueAtTime(freq,now);
+ second.type='sine';second.frequency.setValueAtTime(freq*2.01,now);g2.gain.value=.16;
+ third.type='sine';third.frequency.setValueAtTime(freq*3.98,now);g3.gain.value=.035;
+ fundamental.connect(body);second.connect(g2);g2.connect(body);third.connect(g3);g3.connect(body);
+ fundamental.start(now);second.start(now);third.start(now);
+ fundamental.stop(now+duration+.03);second.stop(now+duration+.03);third.stop(now+duration+.03);
 }
 function kairoNextNote(){
  if(!kairoMusicOn)return;
- kairoPlayNote(kairoNotes[kairoStep%kairoNotes.length]);
+ const n=kairoMelody[kairoStep%kairoMelody.length];
+ if(n)kairoPianoNote(n,.105,1.55);
  kairoStep++;
+}
+function kairoPlayHarmony(){
+ if(!kairoMusicOn)return;
+ const chord=kairoHarmony[kairoChordStep%kairoHarmony.length];
+ kairoPianoNote(chord[0],.025,3.3);
+ kairoPianoNote(chord[1],.018,3.1);
+ kairoPianoNote(chord[2],.014,2.9);
+ kairoChordStep++;
 }
 async function toggleKairoMusic(){
  const box=$('kairoMusic'),btn=$('musicToggle'),status=$('musicStatus');
  try{
   if(!kairoMusicOn){
-   await kairoStartAudio();
-   kairoMusicOn=true;
-   kairoMaster.gain.setTargetAtTime(kairoVolume,kairoAudio.currentTime,.25);
-   kairoStep=0;
-   kairoNextNote();
-   kairoMusicTimer=setInterval(kairoNextNote,560);
+   await kairoStartAudio();kairoMusicOn=true;
+   kairoMaster.gain.setTargetAtTime(kairoVolume,kairoAudio.currentTime,.45);
+   kairoStep=0;kairoChordStep=0;
+   kairoPlayHarmony();kairoNextNote();
+   kairoMusicTimer=setInterval(kairoNextNote,690);
+   kairoChordTimer=setInterval(kairoPlayHarmony,5520);
    box.classList.add('playing');
    btn.disabled=false;btn.style.opacity='1';
    btn.innerHTML='<span class="music-disc">Ⅱ</span>';
    btn.setAttribute('aria-label','توقف موسیقی');
-   status.textContent='ملودی آرام • در حال پخش';
+   status.textContent='پیانوی احساسی • در حال پخش';
   }else{
-   kairoMusicOn=false;
-   clearInterval(kairoMusicTimer);
-   kairoMaster.gain.setTargetAtTime(0,kairoAudio.currentTime,.08);
+   kairoMusicOn=false;clearInterval(kairoMusicTimer);clearInterval(kairoChordTimer);
+   kairoMaster.gain.setTargetAtTime(0,kairoAudio.currentTime,.12);
    box.classList.remove('playing');
    btn.innerHTML='<span class="music-disc">♫</span>';
    btn.setAttribute('aria-label','پخش موسیقی');
@@ -327,8 +351,8 @@ async function toggleKairoMusic(){
  }catch(e){status.textContent='مرورگر از صدا پشتیبانی نمی‌کند';}
 }
 function setKairoVolume(value){
- kairoVolume=Number(value)/100*.65;
- if(kairoMaster&&kairoAudio&&kairoMusicOn)kairoMaster.gain.setTargetAtTime(kairoVolume,kairoAudio.currentTime,.12);
+ kairoVolume=Number(value)/100*.55;
+ if(kairoMaster&&kairoAudio&&kairoMusicOn)kairoMaster.gain.setTargetAtTime(kairoVolume,kairoAudio.currentTime,.15);
 }
 document.addEventListener('visibilitychange',()=>{
  if(!kairoAudio)return;
