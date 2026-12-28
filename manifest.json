@@ -8,9 +8,9 @@
   "theme_color": "#070b16",
   "icons": [
     {
-      "src": "./icon-180.jpg?v=5",
+      "src": "./apple-touch-icon.webp?v=6",
       "sizes": "180x180",
-      "type": "image/jpeg"
+      "type": "image/webp"
     }
   ]
 }
