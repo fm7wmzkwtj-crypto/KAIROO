@@ -261,14 +261,78 @@ setTheme(theme);applyLang();renderCalendar();renderNotes();
  },{passive:true});
 })();
 
-/* KAIRO audio diagnostic: all generated sound disabled temporarily */
-let kairoMusicOn=false,kairoVolume=.22;
-function toggleKairoMusic(){
- const btn=$('musicToggle'),status=$('musicStatus'),box=$('kairoMusic');
- kairoMusicOn=false;
- if(btn){btn.innerHTML='<span class="music-disc">♫</span>';btn.setAttribute('aria-label','موسیقی موقتاً غیرفعال');btn.disabled=true;btn.style.opacity='.55';}
- if(status)status.textContent='صدا موقتاً غیرفعال است';
- if(box)box.classList.remove('playing');
+/* KAIRO 2.2 — minimal clean melody, no bass or effects */
+let kairoAudio=null,kairoMaster=null,kairoMusicOn=false,kairoVolume=.18,kairoMusicTimer=null,kairoStep=0;
+const kairoNotes=[
+ 523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,
+ 523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33,
+ 493.88,587.33,739.99,587.33,523.25,659.25,783.99,659.25,
+ 587.33,523.25,493.88,440,493.88,523.25,587.33,523.25
+];
+function kairoStartAudio(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)throw Error('audio');
+ if(!kairoAudio){
+  kairoAudio=new AC();
+  kairoMaster=kairoAudio.createGain();
+  kairoMaster.gain.value=0;
+  kairoMaster.connect(kairoAudio.destination);
+ }
+ return kairoAudio.resume();
 }
-function setKairoVolume(value){kairoVolume=Number(value)/100;}
+function kairoPlayNote(freq){
+ if(!kairoAudio||!kairoMusicOn||!freq)return;
+ const now=kairoAudio.currentTime;
+ const osc=kairoAudio.createOscillator();
+ const env=kairoAudio.createGain();
+ osc.type='sine';
+ osc.frequency.setValueAtTime(freq,now);
+ env.gain.setValueAtTime(.0001,now);
+ env.gain.exponentialRampToValueAtTime(.12,now+.035);
+ env.gain.exponentialRampToValueAtTime(.0001,now+.52);
+ osc.connect(env);
+ env.connect(kairoMaster);
+ osc.start(now);
+ osc.stop(now+.55);
+}
+function kairoNextNote(){
+ if(!kairoMusicOn)return;
+ kairoPlayNote(kairoNotes[kairoStep%kairoNotes.length]);
+ kairoStep++;
+}
+async function toggleKairoMusic(){
+ const box=$('kairoMusic'),btn=$('musicToggle'),status=$('musicStatus');
+ try{
+  if(!kairoMusicOn){
+   await kairoStartAudio();
+   kairoMusicOn=true;
+   kairoMaster.gain.setTargetAtTime(kairoVolume,kairoAudio.currentTime,.25);
+   kairoStep=0;
+   kairoNextNote();
+   kairoMusicTimer=setInterval(kairoNextNote,560);
+   box.classList.add('playing');
+   btn.disabled=false;btn.style.opacity='1';
+   btn.innerHTML='<span class="music-disc">Ⅱ</span>';
+   btn.setAttribute('aria-label','توقف موسیقی');
+   status.textContent='ملودی آرام • در حال پخش';
+  }else{
+   kairoMusicOn=false;
+   clearInterval(kairoMusicTimer);
+   kairoMaster.gain.setTargetAtTime(0,kairoAudio.currentTime,.08);
+   box.classList.remove('playing');
+   btn.innerHTML='<span class="music-disc">♫</span>';
+   btn.setAttribute('aria-label','پخش موسیقی');
+   status.textContent='متوقف شد';
+  }
+ }catch(e){status.textContent='مرورگر از صدا پشتیبانی نمی‌کند';}
+}
+function setKairoVolume(value){
+ kairoVolume=Number(value)/100*.65;
+ if(kairoMaster&&kairoAudio&&kairoMusicOn)kairoMaster.gain.setTargetAtTime(kairoVolume,kairoAudio.currentTime,.12);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!kairoAudio)return;
+ if(document.hidden&&kairoMusicOn)kairoAudio.suspend();
+ else if(!document.hidden&&kairoMusicOn)kairoAudio.resume();
+});
 </script></body></html>
