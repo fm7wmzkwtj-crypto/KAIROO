@@ -217,7 +217,9 @@ html body .app{padding-bottom:180px!important}
 <nav class="nav"><div class="navin"><button class="active" data-page="home" onclick="go('home')"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5 10v10h14V10M9 20v-6h6v6"/></svg></span><span data-i18n="home">خانه</span></button><button data-page="calendar" onclick="go('calendar')"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1ZM8 12h2m4 0h2M8 16h2m4 0h2"/></svg></span><span data-i18n="calendarShort">تقویم</span></button><button data-page="calculator" onclick="go('calculator')"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h14v18H5zM8 7h8v3H8zM8 14h1m3 0h1m3 0h1M8 17h1m3 0h1m3 0h1"/></svg></span><span data-i18n="calcShort">حسابگر</span></button><button data-page="tools" onclick="go('tools')"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94L14.7 6.3z"/></svg></span><span data-i18n="toolbox">ابزارها</span></button><button data-page="fun" onclick="go('fun')"><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2ZM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2"/></svg></span><span data-i18n="fun">سرگرمی</span></button></div></nav><div class="toast" id="toast"></div>
 <div class="kairo-music" id="kairoMusic" aria-label="پخش موسیقی محیطی">
  <button id="musicToggle" type="button" onclick="toggleKairoMusic()" aria-label="پخش موسیقی" title="پخش موسیقی"><span class="music-disc">♫</span></button>
- <div class="music-meta"><b>موسیقی KAIRO</b><small id="musicStatus">پیانوی آرام • آماده پخش</small></div>
+ <div class="music-meta"><b>موسیقی KAIRO</b><small id="musicStatus">پیانوی آرام • آماده پخش</small> <audio id="kairoAudio" preload="none" loop src="https://www.orangefreesounds.com/wp-content/uploads/2022/02/Mysterious-sad-cinematic-piano-music.mp3"></audio>
+ <small style="display:block;font-size:9px;opacity:.62;grid-column:1/-1">موسیقی: Mysterious Sad Cinematic Piano — Alexander Blu · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>
+</div>
  <input id="musicVolume" type="range" min="0" max="100" value="28" aria-label="صدای موسیقی" oninput="setKairoVolume(this.value)">
 </div>
 <script>
@@ -261,102 +263,34 @@ setTheme(theme);applyLang();renderCalendar();renderNotes();
  },{passive:true});
 })();
 
-/* KAIRO 3.0 — original melancholic piano arrangement */
-let kairoAudio=null,kairoMaster=null,kairoMusicOn=false,kairoVolume=.18,kairoMusicTimer=null,kairoChordTimer=null,kairoStep=0,kairoChordStep=0;
-const kairoMelody=[
- 659.25,587.33,523.25,587.33,659.25,783.99,659.25,587.33,
- 523.25,493.88,523.25,587.33,659.25,587.33,523.25,493.88,
- 587.33,523.25,493.88,440,493.88,523.25,587.33,659.25,
- 587.33,523.25,493.88,440,493.88,523.25,587.33,523.25
-];
-const kairoHarmony=[
- [392,493.88,587.33],
- [349.23,440,523.25],
- [329.63,392,493.88],
- [349.23,440,587.33]
-];
-function kairoStartAudio(){
- const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC)throw Error('audio');
- if(!kairoAudio){
-  kairoAudio=new AC();
-  kairoMaster=kairoAudio.createGain();
-  kairoMaster.gain.value=0;
-  const limiter=kairoAudio.createDynamicsCompressor();
-  limiter.threshold.value=-22;limiter.knee.value=18;limiter.ratio.value=3;
-  limiter.attack.value=.008;limiter.release.value=.22;
-  kairoMaster.connect(limiter);limiter.connect(kairoAudio.destination);
- }
- return kairoAudio.resume();
-}
-function kairoPianoNote(freq,velocity=.12,duration=1.65){
- if(!kairoAudio||!kairoMusicOn||!freq)return;
- const now=kairoAudio.currentTime;
- const voice=kairoAudio.createGain();
- const body=kairoAudio.createBiquadFilter();
- body.type='lowpass';body.frequency.setValueAtTime(2400,now);body.Q.value=.25;
- voice.gain.setValueAtTime(.0001,now);
- voice.gain.exponentialRampToValueAtTime(velocity,now+.012);
- voice.gain.exponentialRampToValueAtTime(velocity*.24,now+.20);
- voice.gain.exponentialRampToValueAtTime(.0001,now+duration);
- body.connect(voice);voice.connect(kairoMaster);
- const fundamental=kairoAudio.createOscillator();
- const second=kairoAudio.createOscillator();
- const third=kairoAudio.createOscillator();
- const g2=kairoAudio.createGain(),g3=kairoAudio.createGain();
- fundamental.type='triangle';fundamental.frequency.setValueAtTime(freq,now);
- second.type='sine';second.frequency.setValueAtTime(freq*2.01,now);g2.gain.value=.16;
- third.type='sine';third.frequency.setValueAtTime(freq*3.98,now);g3.gain.value=.035;
- fundamental.connect(body);second.connect(g2);g2.connect(body);third.connect(g3);g3.connect(body);
- fundamental.start(now);second.start(now);third.start(now);
- fundamental.stop(now+duration+.03);second.stop(now+duration+.03);third.stop(now+duration+.03);
-}
-function kairoNextNote(){
- if(!kairoMusicOn)return;
- const n=kairoMelody[kairoStep%kairoMelody.length];
- if(n)kairoPianoNote(n,.105,1.55);
- kairoStep++;
-}
-function kairoPlayHarmony(){
- if(!kairoMusicOn)return;
- const chord=kairoHarmony[kairoChordStep%kairoHarmony.length];
- kairoPianoNote(chord[0],.025,3.3);
- kairoPianoNote(chord[1],.018,3.1);
- kairoPianoNote(chord[2],.014,2.9);
- kairoChordStep++;
-}
+/* KAIRO — real instrumental background track (CC BY 4.0) */
+let kairoAudio=$('kairoAudio');
+let kairoMusicOn=false;
+let kairoVolume=Number($('musicVolume')?.value ?? 28)/100;
+if(kairoAudio){kairoAudio.volume=kairoVolume;kairoAudio.loop=true;}
 async function toggleKairoMusic(){
  const box=$('kairoMusic'),btn=$('musicToggle'),status=$('musicStatus');
+ if(!kairoAudio)return;
  try{
   if(!kairoMusicOn){
-   await kairoStartAudio();kairoMusicOn=true;
-   kairoMaster.gain.setTargetAtTime(kairoVolume,kairoAudio.currentTime,.45);
-   kairoStep=0;kairoChordStep=0;
-   kairoPlayHarmony();kairoNextNote();
-   kairoMusicTimer=setInterval(kairoNextNote,690);
-   kairoChordTimer=setInterval(kairoPlayHarmony,5520);
+   kairoAudio.volume=kairoVolume;
+   await kairoAudio.play();
+   kairoMusicOn=true;
    box.classList.add('playing');
-   btn.disabled=false;btn.style.opacity='1';
    btn.innerHTML='<span class="music-disc">Ⅱ</span>';
    btn.setAttribute('aria-label','توقف موسیقی');
-   status.textContent='پیانوی احساسی • در حال پخش';
+   status.textContent='موسیقی بی‌کلام سینمایی • در حال پخش';
   }else{
-   kairoMusicOn=false;clearInterval(kairoMusicTimer);clearInterval(kairoChordTimer);
-   kairoMaster.gain.setTargetAtTime(0,kairoAudio.currentTime,.12);
+   kairoAudio.pause();kairoMusicOn=false;
    box.classList.remove('playing');
    btn.innerHTML='<span class="music-disc">♫</span>';
    btn.setAttribute('aria-label','پخش موسیقی');
    status.textContent='متوقف شد';
   }
- }catch(e){status.textContent='مرورگر از صدا پشتیبانی نمی‌کند';}
+ }catch(e){status.textContent='پخش موسیقی انجام نشد؛ دوباره امتحان کن';}
 }
 function setKairoVolume(value){
- kairoVolume=Number(value)/100*.55;
- if(kairoMaster&&kairoAudio&&kairoMusicOn)kairoMaster.gain.setTargetAtTime(kairoVolume,kairoAudio.currentTime,.15);
+ kairoVolume=Math.max(0,Math.min(1,Number(value)/100));
+ if(kairoAudio)kairoAudio.volume=kairoVolume;
 }
-document.addEventListener('visibilitychange',()=>{
- if(!kairoAudio)return;
- if(document.hidden&&kairoMusicOn)kairoAudio.suspend();
- else if(!document.hidden&&kairoMusicOn)kairoAudio.resume();
-});
 </script></body></html>
