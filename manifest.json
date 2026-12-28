@@ -1,14 +1,14 @@
 {
   "name": "KAIRO — فضای شخصی تو",
   "short_name": "KAIRO",
-  "start_url": "/KAIROO/",
-  "scope": "/KAIROO/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#050b18",
   "theme_color": "#070b16",
   "icons": [
     {
-      "src": "/KAIROO/icon-180.jpg?v=5",
+      "src": "./icon-180.jpg?v=5",
       "sizes": "180x180",
       "type": "image/jpeg"
     }
