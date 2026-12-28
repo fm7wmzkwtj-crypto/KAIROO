@@ -1,15 +1,29 @@
 # KAIRO
 
-Persian Dark Liquid Glass personal web app.
+A Persian-first personal dashboard with a polished Dark Liquid Glass interface.
 
-- `index.html`: main app (calendar, calculator, games, notes, timer, unit conversion, Kian AI interface).
-- `icon.svg`: KAIRO app icon artwork.
-- `worker.js`: optional secure Gemini backend for Cloudflare Workers.
+## Included
 
-## GitHub Pages
-Settings → Pages → Deploy from a branch → `main` → `/(root)`.
+- Responsive home dashboard with live clock and time-based greeting
+- Persian (Solar Hijri) calendar with locally saved events
+- Standard and scientific calculator
+- Live current weather using Open-Meteo (no API key required)
+- Length converter, timer, and stopwatch
+- Number guessing, rock-paper-scissors, memory cards, dice, coin flip, and reaction-time games
+- Notes saved locally in the browser
+- Five themes: navy, purple, black, green, and white
+- Persian and English interface languages
+- Reduced-motion support and iPhone safe-area layout
 
-## Kian AI backend
-Deploy `worker.js` as a Cloudflare Worker. Add `GEMINI_API_KEY` as a Worker Secret; never put the key in this repository. Route the Worker to `/api/chat` on the website, or change the frontend fetch URL to your Worker endpoint. The AI interface remains a frontend until this backend is deployed.
+## Publish with GitHub Pages
 
-Calendar events and notes are stored locally in the browser. Live weather and Telegram integration are not configured yet.
+1. Open the repository's **Settings → Pages**.
+2. Select **Deploy from a branch**.
+3. Choose the `main` branch and `/(root)` folder, then save.
+4. Open the Pages URL shown in that section.
+
+## Data and privacy
+
+Calendar events, notes, theme, and language are stored in the browser's local storage on the device. They are not synced between devices. Live weather searches use the public Open-Meteo geocoding and forecast services and require an internet connection.
+
+KAIRO is a personal utility app; it does not contain an AI chatbot or reminder section.
